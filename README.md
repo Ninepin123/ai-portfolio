@@ -6,7 +6,7 @@
 
 ## 一眼看懂
 
-| 專案 | 領域 | 我做了什麼 | 關鍵結果 |
+| 專案 | 領域 | 專案內容 | 關鍵結果 |
 |---|---|---|---|
 | [**llm-text2sql-qlora**](https://github.com/Ninepin123/llm-text2sql-qlora) | 大模型微調 | 用 QLoRA 把 Qwen2.5-1.5B 微調成 Text-to-SQL 模型，並自建「合成資料庫執行比對」評估 | 執行準確率 **48.3% → 82.0%** |
 | [**llm-grpo-math-reasoning**](https://github.com/Ninepin123/llm-grpo-math-reasoning) | 大模型強化學習 | 仿 DeepSeek-R1：SFT 冷啟動 → GRPO（可驗證獎勵的強化學習）提升數學推理 | 依指定格式作答正確率 **1.8% → 36.8%**、格式遵循 0% → 100% |
@@ -34,7 +34,7 @@ flowchart LR
 - **設定檔驅動**：`smoke` / `local` / `kaggle` 三份 YAML，型別化 dataclass 載入，未知欄位直接報錯。
 - **一行指令重現**：`python -m <pkg>.pipeline --config configs/local.yaml` 跑完資料 → 基準評估 → 訓練 → 評估 → 報告；已有產物的步驟會自動跳過。
 - **公平比較**：每個專案都報告「微調前 vs 微調後」，評估集固定種子，不在測試集上挑模型。
-- **硬體自適應**：自動選 bf16（Ampere）/ fp16（T4）/ fp32（CPU），4 GB 顯卡就能跑完所有正式實驗。
+- **硬體自適應**：自動選 bf16（Ampere）/ fp16（T4）/ fp32（CPU），所有正式實驗都在 4 GB 筆電顯卡上跑完（GRPO 訓練超出顯示記憶體的部分由系統共享記憶體補足）。
 - **測試與 CI**：每個 repo 都有離線、CPU 可跑的 pytest（評估指標、獎勵函數、資料切分、label masking 等核心邏輯）與 GitHub Actions。
 - **資料不用自己收集**：全部使用 Hugging Face 上的公開資料集。
 
@@ -75,4 +75,4 @@ flowchart LR
 
 ## 開發方式
 
-這四個專案由我規劃題目、架構與評估方式，並使用 AI 程式助手（Claude Code 與 GLM 子 agent）協作撰寫程式碼。每個專案的程式都經過審查、單元測試與 GPU 實測，實測階段抓出並修正了不少只有真的跑起來才會發現的問題，例如：label masking 在左側 padding 時遮錯位置、SQL 正規化連字串常數的大小寫也忽略（會高估 exact match）、不同實驗之間誤用快取的資料切分、transformers 5 的 API 變更、只有 1 筆資料的類別讓分層抽樣當掉，以及直接從 base model 做 GRPO 幾乎拿不到獎勵（因而加入 SFT 冷啟動）。
+這四個專案由我提出題目方向與限制條件（4 GB GPU、僅使用公開資料集、成果公開於 GitHub），並採用 AI 程式助手（Claude Code 與 GLM）協作完成架構規劃、程式實作與實驗執行。所有實驗都在我的筆電 GPU 上實際運行，並經單元測試、持續整合與誤差分析驗證。實測階段辨識並修正了多個只有實際執行才會出現的問題，例如：label masking 在左側 padding 時遮錯位置、SQL 正規化連字串常數的大小寫也忽略（會高估 exact match）、不同實驗之間誤用快取的資料切分、transformers 5 的 API 變更、只有 1 筆資料的類別讓分層抽樣當掉，以及直接從 base model 做 GRPO 幾乎拿不到獎勵（因而加入 SFT 冷啟動）。
